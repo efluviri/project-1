@@ -77,12 +77,14 @@ public class WordGuessTask implements Task {
                 io.print("\nТвои жизни " + currentLife);
                 io.print("Осталось пропусков: " + skipTokens + " | Осталось подсказок: " + helpTokens);
                 io.print("Вопрос " + (i + 1) + "/" + totalQuestions);
-                io.print(currentDescription);
-                io.sendBuffer();
 
                 String[] actionButtons = {" Подсказка", " Пропустить"};
                 String[] actionData = {"HELP", "SKIP"};
-                int messageId = io.printWithInlineButtons("Твой ответ:", actionButtons, actionData);
+                int messageId = io.printWithInlineButtons(
+                        currentDescription + "\n\nТвой ответ:",
+                        actionButtons,
+                        actionData
+                );
 
                 boolean[] timeIsOut = {false};
                 final int[] secondsLeft = {timeLimit / 1000};

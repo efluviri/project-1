@@ -17,6 +17,11 @@ public class VocabularyTask implements Task {
     public void startTopic(InOut io, long chatId, Map<String, String> vocab, String mapName) {
         CoreUtils.processTasks(io, chatId, vocab, "vocabulary", mapName);
         io.sendBuffer();
+        io.printWithInlineButtons(
+                "Выбери задание:",
+                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
+                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
+        );
     }
     public static Map<String, String> getFoodVocab() {
         return new HashMap<>(FOOD_MAP);
