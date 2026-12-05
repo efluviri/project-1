@@ -1,6 +1,9 @@
 package main.java.bot;
 
 import java.util.Map;
+
+import main.java.db.DbPlan;
+import main.java.db.DbStats;
 import main.java.inout.*;
 import main.java.Tasks.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,7 +50,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
         this.timerService = new TimerService(telegramClient);
 
         try {
-            CoreUtils.initDatabase(new TelegramInOut(0L, telegramClient));
+            DbPlan.initDatabase(new TelegramInOut(0L, telegramClient));
         } catch (Exception e) {
             System.err.println("Ошибка инициализации БД: " + e.getMessage());
         }
@@ -56,7 +59,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
     @Override
     public void run() {
         System.out.println("Запуск бота...");
-        timerService.start();
+        //timerService.start();
 
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(BOT_TOKEN, this);
@@ -86,18 +89,18 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                 telegramClient.execute(new AnswerCallbackQuery(update.getCallbackQuery().getId()));
             } catch (TelegramApiException ignored) {}
 
-            if (data.startsWith("exit_task")) {
+            if (data.startsWith("/exit")) {
                 InOut currentIo = activeDialogs.get(chatId);
                 if (currentIo instanceof TelegramInOut) {
-                    ((TelegramInOut) currentIo).receiveMessage("ВЫХОД ИЗ ЗАДАНИЯ");
+                    ((TelegramInOut) currentIo).receiveMessage("/exit");
                 }
                 activeDialogs.remove(chatId);
                 sendMessage(chatId, "Вы вышли из задания в главное меню");
-                ((TelegramInOut) currentIo).printWithInlineButtons(
-                        "Выбери задание:",
-                        new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                        new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-                );
+                //((TelegramInOut) currentIo).printWithInlineButtons(
+                //        "Выбери задание:",
+                 //       new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
+                 //       new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
+                //);
                 return;
             }
 
@@ -117,7 +120,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                         startDialog(chatId, io, new WordGuessTask());
                         break;
                     case "/stats":
-                        CoreUtils.printAllTimeStats(chatId, io);
+                        DbStats.printAllTimeStats(chatId, io);
                         io.sendBuffer();
                         io.printWithInlineButtons(
                                 "Выбери задание:",
@@ -126,7 +129,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                         );
                         break;
                     case "/progress":
-                        CoreUtils.printProgress(chatId, io);
+                        DbStats.printProgress(chatId, io);
                         io.sendBuffer();
                         io.printWithInlineButtons(
                                 "Выбери задание:",

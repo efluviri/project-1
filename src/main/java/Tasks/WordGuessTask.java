@@ -1,5 +1,6 @@
 package main.java.Tasks;
 
+import main.java.db.DbStats;
 import main.java.inout.*;
 import java.util.HashMap;
 import java.util.Map;
@@ -151,10 +152,10 @@ public class WordGuessTask implements Task {
                 if (userAnswer.equalsIgnoreCase(correctAnswer)) {
                     io.print("Верно! ");
                     score++;
-                    CoreUtils.logAnswer(chatId, "guess_word", true, io);
+                    DbStats.logAnswer(chatId, "guess_word", true, io);
                 } else {
                     io.print("Неверно. Правильный ответ: " + correctAnswer);
-                    CoreUtils.logAnswer(chatId, "guess_word", false, io);
+                    DbStats.logAnswer(chatId, "guess_word", false, io);
                     currentLife--;
                 }
                 questionAnswered = true;

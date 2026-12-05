@@ -75,7 +75,7 @@ public class TelegramInOut implements InOut {
             }
 
             InlineKeyboardButton exitButton = new InlineKeyboardButton("ВЫХОД ИЗ ЗАДАНИЯ");
-            exitButton.setCallbackData("exit_task");
+            exitButton.setCallbackData("/exit");
             InlineKeyboardRow exitRow = new InlineKeyboardRow();
             exitRow.add(exitButton);
             rows.add(exitRow);

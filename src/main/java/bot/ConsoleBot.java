@@ -1,6 +1,8 @@
 package main.java.bot;
 
 import main.java.Tasks.*;
+import main.java.db.DbPlan;
+import main.java.db.DbStats;
 import main.java.inout.ConsoleInOut;
 import main.java.inout.InOut;
 
@@ -15,7 +17,7 @@ public class ConsoleBot implements Bot {
     public void run() {
 
         try {
-            CoreUtils.initDatabase(io);
+            DbPlan.initDatabase(io);
         } catch (SQLException e) {
             io.print("Не удалось создать базу данных.");
             return;
@@ -62,10 +64,10 @@ public class ConsoleBot implements Bot {
                     new WordGuessTask().start(io, 1L);
                     break;
                 case "0":
-                    CoreUtils.printAllTimeStats(1L,io);
+                    DbStats.printAllTimeStats(1L,io);
                     break;
                 case "0.1":
-                    CoreUtils.printProgress(1L,io);
+                    DbStats.printProgress(1L,io);
                     break;
 
                 default:

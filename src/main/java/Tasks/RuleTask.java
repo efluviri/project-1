@@ -46,6 +46,7 @@ public class RuleTask implements Task {
         }
         io.print("\n" + rule);
         io.print("\n[ОТРАБОТКА]");
+
         CoreUtils.processTasks(io,chatId,tasks,"rule",mapName);
         io.sendBuffer();
         io.printWithInlineButtons(
