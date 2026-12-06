@@ -74,11 +74,13 @@ public class TelegramInOut implements InOut {
                 rows.add(row);
             }
 
-            InlineKeyboardButton exitButton = new InlineKeyboardButton("ВЫХОД ИЗ ЗАДАНИЯ");
-            exitButton.setCallbackData("/exit");
-            InlineKeyboardRow exitRow = new InlineKeyboardRow();
-            exitRow.add(exitButton);
-            rows.add(exitRow);
+
+            //InlineKeyboardButton exitButton = new InlineKeyboardButton("ВЫХОД ИЗ ЗАДАНИЯ");
+            //exitButton.setCallbackData("/exit");
+            //InlineKeyboardRow exitRow = new InlineKeyboardRow();
+            //exitRow.add(exitButton);
+            //rows.add(exitRow);
+
 
             markup.setKeyboard(rows);
             msg.setReplyMarkup(markup);

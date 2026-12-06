@@ -59,8 +59,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
     @Override
     public void run() {
         System.out.println("Запуск бота...");
-        //timerService.start();
-
+        timerService.start();
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(BOT_TOKEN, this);
             System.out.println("Бот успешно запущен и ждет сообщений!");
@@ -95,12 +94,8 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                     ((TelegramInOut) currentIo).receiveMessage("/exit");
                 }
                 activeDialogs.remove(chatId);
-                sendMessage(chatId, "Вы вышли из задания в главное меню");
-                //((TelegramInOut) currentIo).printWithInlineButtons(
-                //        "Выбери задание:",
-                 //       new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                 //       new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-                //);
+                sendMessage(chatId, "Вы вышли из задания");
+                CoreUtils.printMainMenu(new TelegramInOut(chatId, telegramClient));
                 return;
             }
 
@@ -122,20 +117,12 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                     case "/stats":
                         DbStats.printAllTimeStats(chatId, io);
                         io.sendBuffer();
-                        io.printWithInlineButtons(
-                                "Выбери задание:",
-                                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-                        );
+                        CoreUtils.printMainMenu(io);
                         break;
                     case "/progress":
                         DbStats.printProgress(chatId, io);
                         io.sendBuffer();
-                        io.printWithInlineButtons(
-                                "Выбери задание:",
-                                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-                        );
+                        CoreUtils.printMainMenu(io);
                         break;
                     default:
                         sendMessage(chatId, "Неизвестная команда.");
@@ -223,11 +210,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
             String normalizedText = messageText.trim().toLowerCase();
             switch (normalizedText) {
                 case "/start":
-                    io.printWithInlineButtons(
-                            "Привет! Выбери задание:",
-                            new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                            new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-                    );
+                    CoreUtils.printMainMenu(io);
                     break;
                 default:
                     sendMessage(chatId, "Неизвестная команда. Введите /start");

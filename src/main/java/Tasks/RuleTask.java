@@ -4,6 +4,8 @@ import main.java.inout.InOut;
 import java.util.HashMap;
 import java.util.Map;
 
+import static main.java.Tasks.CoreUtils.printMainMenu;
+
 public class RuleTask implements Task {
     private static final Map<String, String> PRESENT_MAP = createPresentSimpleTasks();
     private static final Map<String, String> FUTURE_MAP = createFutureSimpleTasks();
@@ -49,11 +51,6 @@ public class RuleTask implements Task {
 
         CoreUtils.processTasks(io,chatId,tasks,"rule",mapName);
         io.sendBuffer();
-        io.printWithInlineButtons(
-                "Выбери задание:",
-                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-        );
     }
     public String getFutureRule() {
         return """

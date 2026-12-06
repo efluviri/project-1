@@ -30,7 +30,11 @@ public class CoreUtils {
         for (Map.Entry<String, String> entry : tasksMap.entrySet()) {
             String taskSentence = entry.getKey();
             String correctAnswer = entry.getValue();
-            io.print(taskSentence + "\n");
+            io.printWithInlineButtons(
+                    taskSentence,
+                    new String[]{"ВЫХОД ИЗ ЗАДАНИЯ"},
+                    new String[]{"/exit"}
+            );
 
             String userInput = io.readline().toLowerCase();
 
@@ -55,4 +59,12 @@ public class CoreUtils {
         }
         printResult(score, total, io);
     }
+    public static void printMainMenu(InOut io) {
+        io.printWithInlineButtons(
+                "Выбери задание:",
+                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
+                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
+        );
+    }
+
 }

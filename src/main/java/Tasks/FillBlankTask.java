@@ -2,6 +2,7 @@ package main.java.Tasks;
 import main.java.inout.InOut;
 import java.util.HashMap;
 import java.util.Map;
+import static main.java.Tasks.CoreUtils.printMainMenu;
 
 public class FillBlankTask implements Task {
     private static final Map<String, String> SENTENCES = createDatabase();
@@ -13,11 +14,6 @@ public class FillBlankTask implements Task {
         io.print("Вставь пропущенное слово:");
         CoreUtils.processTasks(io,chatId,SENTENCES,"fillblank","");
         io.sendBuffer();
-        io.printWithInlineButtons(
-                "Выбери задание:",
-                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
-        );
     }
     private static Map<String, String> createDatabase() {
         Map<String, String> db = new HashMap<>();
