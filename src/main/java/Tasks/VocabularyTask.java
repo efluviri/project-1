@@ -2,8 +2,7 @@ package main.java.Tasks;
 import main.java.inout.InOut;
 import java.util.HashMap;
 import java.util.Map;
-
-import static main.java.Tasks.CoreUtils.printMainMenu;
+import  main.java.Tasks.CoreUtils.*;
 
 public class VocabularyTask implements Task {
     private static final Map<String, String> FOOD_MAP = createFoodVocab();
@@ -19,6 +18,7 @@ public class VocabularyTask implements Task {
     public void startTopic(InOut io, long chatId, Map<String, String> vocab, String mapName) {
         CoreUtils.processTasks(io, chatId, vocab, "vocabulary", mapName);
         io.sendBuffer();
+        CoreUtils.printMainMenu(io);
     }
     public static Map<String, String> getFoodVocab() {
         return new HashMap<>(FOOD_MAP);

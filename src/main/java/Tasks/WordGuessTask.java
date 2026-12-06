@@ -77,7 +77,7 @@ public class WordGuessTask implements Task {
                         currentDescription;
 
                 String[] actionButtons = {" Подсказка", " Пропустить", " ВЫХОД ИЗ ЗАДАНИЯ"};
-                String[] actionData = {"HELP", "SKIP", "exit_task"};
+                String[] actionData = {"HELP", "SKIP", "/exit"};
 
                 int messageId = io.printWithInlineButtons(questionText, actionButtons, actionData);
 
@@ -111,12 +111,13 @@ public class WordGuessTask implements Task {
                 timer.cancel();
 
                 if ("/exit".equalsIgnoreCase(userInput.trim())) {
+                    CoreUtils.printMainMenu(io);
                     return;
                 }
 
                 if (timeIsOut) {
                     ((TelegramInOut) io).editMessage(messageId,
-                            questionText + "\n\n⏰ Время вышло! Правильный ответ: " + correctAnswer,
+                            questionText + "\n\n Время вышло! Правильный ответ: " + correctAnswer,
                             actionButtons,
                             actionData);
                     currentLife--;

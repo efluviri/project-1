@@ -1,9 +1,7 @@
 package main.java.db;
 
 import main.java.inout.InOut;
-
 import java.sql.*;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 

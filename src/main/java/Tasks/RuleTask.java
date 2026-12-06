@@ -1,10 +1,9 @@
 package main.java.Tasks;
 import main.java.inout.InOut;
-
+import main.java.Tasks.CoreUtils.*;
 import java.util.HashMap;
 import java.util.Map;
 
-import static main.java.Tasks.CoreUtils.printMainMenu;
 
 public class RuleTask implements Task {
     private static final Map<String, String> PRESENT_MAP = createPresentSimpleTasks();
@@ -51,6 +50,7 @@ public class RuleTask implements Task {
 
         CoreUtils.processTasks(io,chatId,tasks,"rule",mapName);
         io.sendBuffer();
+        CoreUtils.printMainMenu(io);
     }
     public String getFutureRule() {
         return """

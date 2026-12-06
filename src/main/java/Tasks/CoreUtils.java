@@ -2,8 +2,6 @@ package main.java.Tasks;
 import main.java.inout.*;
 import main.java.inout.InOut;
 import main.java.db.*;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.sql.*;
 

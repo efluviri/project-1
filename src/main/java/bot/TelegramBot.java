@@ -1,7 +1,6 @@
 package main.java.bot;
 
 import java.util.Map;
-
 import main.java.db.DbPlan;
 import main.java.db.DbStats;
 import main.java.inout.*;
@@ -95,7 +94,6 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                 }
                 activeDialogs.remove(chatId);
                 sendMessage(chatId, "Вы вышли из задания");
-                CoreUtils.printMainMenu(new TelegramInOut(chatId, telegramClient));
                 return;
             }
 

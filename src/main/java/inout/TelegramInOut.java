@@ -73,15 +73,6 @@ public class TelegramInOut implements InOut {
                 row.add(button);
                 rows.add(row);
             }
-
-
-            //InlineKeyboardButton exitButton = new InlineKeyboardButton("ВЫХОД ИЗ ЗАДАНИЯ");
-            //exitButton.setCallbackData("/exit");
-            //InlineKeyboardRow exitRow = new InlineKeyboardRow();
-            //exitRow.add(exitButton);
-            //rows.add(exitRow);
-
-
             markup.setKeyboard(rows);
             msg.setReplyMarkup(markup);
             org.telegram.telegrambots.meta.api.objects.message.Message sentMsg = sender.execute(msg);
