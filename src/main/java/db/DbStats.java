@@ -21,7 +21,7 @@ public class DbStats {
         return result;
     }
 
-    public static void logAnswer(long userId, String taskId, boolean isCorrect, InOut io) {
+    public static synchronized void logAnswer(long userId, String taskId, boolean isCorrect, InOut io) {
         try (
                 PreparedStatement pstmt = DbPlan.conn.prepareStatement(
                         "INSERT INTO user_answers(user_id, task_id, is_correct) VALUES(?, ?, ?)"
@@ -36,7 +36,7 @@ public class DbStats {
         }
     }
 
-    public static void printAllTimeStats(long userId, InOut io) {
+    public static synchronized void printAllTimeStats(long userId, InOut io) {
         System.out.println("DEBUG: Вызван printAllTimeStats для " + userId);
         String sqlCount = """ 
                 SELECT COUNT(*) AS total,
@@ -67,7 +67,7 @@ public class DbStats {
         }
     }
 
-    public static void printProgress(long userId, InOut io) {
+    public static synchronized void printProgress(long userId, InOut io) {
         String sql = """ 
                 SELECT
                      CASE
