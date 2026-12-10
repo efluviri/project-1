@@ -1,12 +1,13 @@
 package main.java.db;
 import main.java.inout.*;
 import java.sql.*;
+
 public class DbPlan {
-    public static final String DB_PATH = "data/statistics.db";
+    public static String DB_PATH = System.getProperty("bot.db", "data/statistics.db");
     public static Connection conn = null;
+
     public static void initDatabase(InOut io) throws SQLException {
         conn = DriverManager.getConnection("jdbc:sqlite:" + DB_PATH);
-
         try (
                 Statement stmt = conn.createStatement()
         ) {
