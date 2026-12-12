@@ -2,6 +2,7 @@ package main.java.Tasks;
 import main.java.inout.InOut;
 import java.util.HashMap;
 import java.util.Map;
+import main.java.Tasks.CoreUtils.*;
 
 public class FillBlankTask implements Task {
     private static final Map<String, String> SENTENCES = createDatabase();
@@ -9,10 +10,11 @@ public class FillBlankTask implements Task {
     @Override
     public void start(InOut io,long chatId) {
 
-        io.print("\n=== ЗАДАНИЕ: ЗАПОЛНИ ПРОПУСК ===");
+        io.print("\n ЗАДАНИЕ: ЗАПОЛНИ ПРОПУСК ");
         io.print("Вставь пропущенное слово:");
         CoreUtils.processTasks(io,chatId,SENTENCES,"fillblank","");
         io.sendBuffer();
+        CoreUtils.printMainMenu(io);
     }
     private static Map<String, String> createDatabase() {
         Map<String, String> db = new HashMap<>();

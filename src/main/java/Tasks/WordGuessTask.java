@@ -1,5 +1,6 @@
 package main.java.Tasks;
 
+import main.java.db.DbStats;
 import main.java.inout.*;
 import java.util.HashMap;
 import java.util.Map;
@@ -11,36 +12,39 @@ public class WordGuessTask implements Task {
     private static final Map<String, String> MEDIUM_WORDS = createMediumWords();
     private static final Map<String, String> HARD_WORDS = createHardWords();
 
+    private boolean timeIsOut;
+    private int secondsLeft;
+    private String extraText = "";
+
     @Override
     public void start(InOut io, long chatId) {
         io.print("\n ИГРА: УГАДАЙ СЛОВО");
-
         io.print("Выбери уровень сложности: Легкий (3 жизни, 60 сек.), Средний (2 жизни, 45 сек.), Сложный (1 жизнь, 30 сек.)");
         String[] levels = {"1. Легкий", "2. Средний", "3. Сложный"};
         String[] callbacks = {"level_1", "level_2", "level_3"};
         io.printWithInlineButtons("Выбери уровень:", levels, callbacks);
     }
-    public void startGame(InOut io,long chatId,int level){
+
+    public void startGame(InOut io, long chatId, int level) {
         Map<String, String> selectedMap;
 
         switch (level) {
-            case 1:
-                selectedMap = EASY_WORDS;
-                break;
-            case 2:
-                selectedMap = MEDIUM_WORDS;
-                break;
-            case 3:
-                selectedMap = HARD_WORDS;
-                break;
-            default:
-                selectedMap = EASY_WORDS;
+            case 1: selectedMap = EASY_WORDS; break;
+            case 2: selectedMap = MEDIUM_WORDS; break;
+            case 3: selectedMap = HARD_WORDS; break;
+            default: selectedMap = EASY_WORDS;
         }
-        runGame(io, chatId, selectedMap,level);
+        runGame(io, chatId, selectedMap, level);
     }
 
-    private void runGame(InOut io, long chatId, Map<String, String> wordsMap,int level) {
-        int currentLife = 4-level;
+    private void runGame(InOut io, long chatId, Map<String, String> wordsMap, int level) {
+        int timeLimit;
+        switch (level) {
+            case 1: timeLimit = 60000; break;
+            case 2: timeLimit = 45000; break;
+            default: timeLimit = 30000; break;
+        }
+        int currentLife = 4 - level;
         int skipTokens = 2;
         int helpTokens = 3;
         Random random = new Random();
@@ -64,88 +68,139 @@ public class WordGuessTask implements Task {
             String correctAnswer = wordsMap.get(currentDescription);
 
             boolean questionAnswered = false;
+
             while (!questionAnswered && currentLife > 0) {
+                this.extraText = "";
+                String questionText = "\nТвои жизни " + currentLife + "\n" +
+                        "Осталось пропусков: " + skipTokens + " | Осталось подсказок: " + helpTokens + "\n" +
+                        "Вопрос " + (i + 1) + "/" + totalQuestions + "\n" +
+                        currentDescription;
 
-                io.print("\nТвои жизни "+ currentLife );
-                io.print("Осталось пропусков: " + skipTokens + " | Осталось подсказок: "+ helpTokens);
-                io.print("Вопрос " + (i + 1) + "/" + totalQuestions);
-                io.print(currentDescription);
+                String[] actionButtons = {" Подсказка", " Пропустить", " ВЫХОД ИЗ ЗАДАНИЯ"};
+                String[] actionData = {"HELP", "SKIP", "/exit"};
 
-                io.sendBuffer();
-                String[] actionButtons = {" Подсказка", " Пропустить"};
-                String[] actionData = {"HELP", "SKIP"};
-                io.printWithInlineButtons("Твой ответ:", actionButtons, actionData);
+                int messageId = io.printWithInlineButtons(questionText, actionButtons, actionData);
 
+                this.timeIsOut = false;
+                this.secondsLeft = timeLimit / 1000;
+
+                java.util.Timer timer = new java.util.Timer();
+                timer.scheduleAtFixedRate(new java.util.TimerTask() {
+                    @Override
+                    public void run() {
+                        if (secondsLeft > 0) {
+                            if (secondsLeft % 5 == 0) {
+                                ((TelegramInOut) io).editMessage(messageId,
+                                        questionText + extraText + "\n\nУ тебя осталось " + secondsLeft + " секунд!",
+                                        actionButtons,
+                                        actionData);
+                            }
+                            secondsLeft--;
+                        } else {
+                            timeIsOut = true;
+                            ((TelegramInOut) io).editMessage(messageId,
+                                    questionText + extraText + "\n\nВремя вышло! Правильный ответ: " + correctAnswer,
+                                    actionButtons,
+                                    actionData);
+                            timer.cancel();
+                        }
+                    }
+                }, 0, 1000);
 
                 String userInput = io.readline();
+                timer.cancel();
+
+                if ("/exit".equalsIgnoreCase(userInput.trim())) {
+                    CoreUtils.printMainMenu(io);
+                    return;
+                }
+
+                if (timeIsOut) {
+                    ((TelegramInOut) io).editMessage(messageId,
+                            questionText + "\n\n Время вышло! Правильный ответ: " + correctAnswer,
+                            actionButtons,
+                            actionData);
+                    currentLife--;
+                    questionAnswered = true;
+                    continue;
+                }
+
                 if (userInput == null) {
-                    io.print("Ошибка получения ответа. Игра прервана.");
                     return;
                 }
 
                 String userAnswer = userInput.trim().toLowerCase();
 
-                if ("/skip".equals(userAnswer)|| "SKIP".equalsIgnoreCase(userInput)) {
-                    if (handleSkip(io, skipTokens)) skipTokens--;
+                if ("/skip".equals(userAnswer) || "SKIP".equalsIgnoreCase(userInput)) {
+                    String skipText = handleSkip(skipTokens);
+                    if (skipText.equals("Ты пропустил слово.")) skipTokens--;
                     else currentLife--;
+
+                    extraText = "\n\n" + skipText;
+                    ((TelegramInOut) io).editMessage(messageId,
+                            questionText + extraText,
+                            actionButtons, actionData);
+
                     questionAnswered = true;
                     continue;
                 }
-                if ("/help".equals(userAnswer)|| "HELP".equalsIgnoreCase(userInput)) {
+
+                if ("/help".equals(userAnswer) || "HELP".equalsIgnoreCase(userInput)) {
                     if (usedHelps.containsKey(currentDescription)) {
-                        io.print("Подсказка по этому слову уже использована.");
+                        extraText = "\n\nПодсказка по этому слову уже использована.";
+                        ((TelegramInOut) io).editMessage(messageId,
+                                questionText + extraText,
+                                actionButtons, actionData);
                         continue;
                     }
-                    if (giveHelp(correctAnswer, helpTokens, io)) {
+                    String helpText = giveHelp(correctAnswer, helpTokens);
+                    if (!helpText.equals("У тебя нет доступных подсказок!")) {
                         helpTokens--;
                         usedHelps.put(currentDescription, true);
                     }
+                    extraText = "\n\n" + helpText;
+                    ((TelegramInOut) io).editMessage(messageId,
+                            questionText + extraText,
+                            actionButtons, actionData);
                     continue;
                 }
 
                 if (userAnswer.equalsIgnoreCase(correctAnswer)) {
-                    io.print("Верно! ");
+                    ((TelegramInOut) io).editMessage(messageId,
+                            questionText + "\n\nВерно! Правильный ответ: " + correctAnswer,
+                            actionButtons, actionData);
                     score++;
-                    CoreUtils.logAnswer(chatId, "guess_word", true, io);
-
-                }  else {
-                    io.print("Неверно. Правильный ответ: " + correctAnswer);
-                    CoreUtils.logAnswer(chatId, "guess_word", false, io);
+                    DbStats.logAnswer(chatId, "guess_word", true, io);
+                } else {
+                    ((TelegramInOut) io).editMessage(messageId,
+                            questionText + "\n\nНеверно. Правильный ответ: " + correctAnswer,
+                            actionButtons, actionData);
+                    DbStats.logAnswer(chatId, "guess_word", false, io);
                     currentLife--;
                 }
                 questionAnswered = true;
-                io.print("");
-
             }
         }
-        io.print("Игра окончена! Твой результат: " + score + " из " + totalQuestions);
-        io.sendBuffer();
-
-
+        ((TelegramInOut) io).editMessage(0,
+                "Игра окончена! Твой результат: " + score + " из " + totalQuestions,
+                new String[]{"ВЫХОД В МЕНЮ"}, new String[]{"/exit"}
+        );
+        CoreUtils.printMainMenu(io);
     }
-    private boolean handleSkip(InOut io, int skips) {
-        if (skips > 0) {
-            io.print("Ты пропустил слово.");
-            return true;
-        }
-        else {
-            io.print("У тебя закончились пропуска!");
-            return false;
-        }
+
+    private String handleSkip(int skips) {
+        if (skips > 0) return "Ты пропустил слово.";
+        else return "У тебя закончились пропуска!";
     }
-    private boolean giveHelp(String answer, int helpTokens, InOut io) {
-        if (helpTokens <= 0) {
-            io.print("У тебя нет доступных подсказок!");
-            return false;
-        }
+
+    private String giveHelp(String answer, int helpTokens) {
+        if (helpTokens <= 0) return "У тебя нет доступных подсказок!";
         char firstLetter = Character.toUpperCase(answer.charAt(0));
         int length = answer.length();
-        io.print("\n ПОДСКАЗКА: \n"+
-                "- Первая буква: " + firstLetter +"\n"+
-                "- Количество букв: " + length+"\n"+
-                "  Осталось подсказок: " + (helpTokens-1));
-        return true;
-
+        return "\n ПОДСКАЗКА: \n" +
+                "- Первая буква: " + firstLetter + "\n" +
+                "- Количество букв: " + length + "\n" +
+                "  Осталось подсказок: " + (helpTokens - 1);
     }
 
     private static Map<String, String> createEasyWords() {
