@@ -11,12 +11,15 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Map;
+import java.util.HashMap;
 
 public class TranslationApi {
 
     private static final String DICTIONARY_FILE = "data/dictionary.txt";
-
+    private static final Map<String, String> TRANSLATION_CACHE = new HashMap<>();
     public static String translate(String text) {
+        if (TRANSLATION_CACHE.containsKey(text)) return TRANSLATION_CACHE.get(text);
         try {
             String encodedText = URLEncoder.encode(text, StandardCharsets.UTF_8);
             String urlStr = "https://api.mymemory.translated.net/get?q=" + encodedText + "&langpair=en|ru";
@@ -41,6 +44,7 @@ public class TranslationApi {
 
             if (start > 17 && end > start) {
                 String result = json.substring(start, end);
+                TRANSLATION_CACHE.put(text, decodeUnicode(result));
                 return decodeUnicode(result);
             } else {
                 return "Ошибка перевода";
@@ -123,18 +127,5 @@ public class TranslationApi {
         }
 
         return new TranslationQuestion(englishWord, correctAnswer, options);
-    }
-
-    public static void main(String[] args) {
-        System.out.println("Тест игры:");
-        for (int i = 0; i < 3; i++) {
-            TranslationQuestion q = getRandomQuestion();
-            System.out.println("Слово: " + q.englishWord);
-            System.out.print("Варианты: ");
-            for (String opt : q.options) {
-                System.out.print("[" + opt + "] ");
-            }
-            System.out.println("\nПравильный: " + q.correctAnswer + "\n");
-        }
     }
 }

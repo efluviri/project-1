@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 public class TimerService {
     private final TelegramClient telegramClient;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-    private static final Duration CHECK_INTERVAL = Duration.ofMinutes(1);
+    private static final Duration CHECK_INTERVAL = Duration.ofHours(12);
 
     public TimerService(TelegramClient telegramClient) {
         this.telegramClient = telegramClient;
@@ -22,12 +22,14 @@ public class TimerService {
 
     public void start() {
         scheduler.scheduleAtFixedRate(this::checkInactiveUsers, 0, 1, TimeUnit.MINUTES);
-        System.out.println("TimerService запущен (проверка раз в"+(int)CHECK_INTERVAL.toMinutes()+ "часов)");
+        //scheduler.scheduleAtFixedRate(this::checkInactiveUsers, 0, CHECK_INTERVAL.toHours(), TimeUnit.HOURS);
+        System.out.println("TimerService запущен (проверка раз в"+(int)CHECK_INTERVAL.toHours()+ "часов)");
 
     }
     private void checkInactiveUsers() {
         System.out.println("[TIMER] Проверка неактивных...");
         List<Long> inactiveUsers = DbStats.getInactiveUsers(1);
+        //List<Long> inactiveUsers = DbStats.getInactiveUsers((int)CHECK_INTERVAL.toHours());
 
         if (inactiveUsers.isEmpty()) {
             System.out.println("[TIMER] Все активны");

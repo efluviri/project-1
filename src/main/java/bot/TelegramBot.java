@@ -8,6 +8,8 @@ import main.java.Tasks.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
@@ -58,7 +60,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
     @Override
     public void run() {
         System.out.println("Запуск бота...");
-        timerService.start();
+        //timerService.start();
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(BOT_TOKEN, this);
             System.out.println("Бот успешно запущен и ждет сообщений!");
@@ -111,6 +113,9 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                         break;
                     case "/guess":
                         startDialog(chatId, io, new WordGuessTask());
+                        break;
+                    case "/translation":
+                        startDialog(chatId, io, new TranslationTask());
                         break;
                     case "/stats":
                         DbStats.printAllTimeStats(chatId, io);
