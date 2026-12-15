@@ -12,14 +12,25 @@ public class TranslationTask implements Task {
     public void start(InOut io, long chatId) {
         io.print("ПЕРЕВОД СЛОВА");
         io.sendBuffer();
-        for (int i = 0; i < 6; i++) {
+        int score = 0;
+        int total = 5;
+
+        for (int i = 0; i < total; i++) {
             TranslationQuestion q = TranslationApi.getRandomQuestion();
             currentQuestion = q;
+            q.options = new String[]{q.options[0], q.options[1], q.options[2], q.options[3], "Выход из задания"};
             io.print("\n Слово " + (i + 1) + ": " + q.englishWord);
-            io.print("Варианты: " + String.join(" ", q.options));
+            io.printWithInlineButtons("Варианты: " ,q.options,new String[]{"/translation_opt1","/translation_opt2","/translation_opt3","/translation_opt4","/exit"});
+            io.sendBuffer();
             String userInput = io.readline();
-            checkAnswer(io, chatId, userInput);
+            if ("/exit".equals(userInput)||"exit".equals((userInput))){
+                CoreUtils.printMainMenu(io);
+                return ;
+            }
+
+            if(checkAnswer(io, chatId, userInput)) score++;
         }
+        CoreUtils.printResult(score,total,io);
         io.sendBuffer();
         CoreUtils.printMainMenu(io);
     }
@@ -27,7 +38,17 @@ public class TranslationTask implements Task {
     public boolean checkAnswer(InOut io, long chatId, String userInput) {
         if (userInput == null) return false;
         String in = userInput.trim().toLowerCase();
-        if ("exit".equals(in)) return true;
+        if ("/exit".equals(in)||"exit".equals((in))) return true;
+        if(in.startsWith("/translation_opt")){
+            int n=0;
+            try{
+                n=Integer.parseInt(in.substring(16));
+            }catch(NumberFormatException ignored){}
+            if(currentQuestion!=null &&n>=1&&n<=currentQuestion.options.length){
+                in=currentQuestion.options[n-1].toLowerCase();
+            }
+        }
+
         if (currentQuestion.correctAnswer.equalsIgnoreCase(in)) {
             io.print("Верно! ");
             DbStats.logAnswer(chatId, "translation", true, io);
@@ -37,5 +58,6 @@ public class TranslationTask implements Task {
             DbStats.logAnswer(chatId, "translation", false, io);
             return false;
         }
+
     }
 }

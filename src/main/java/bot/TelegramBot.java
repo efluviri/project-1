@@ -99,7 +99,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                 return;
             }
 
-            if (data.startsWith("/")) {
+            if (data.startsWith("/") && !data.startsWith("/translation_opt") && !data.startsWith("/exit")) {
                 TelegramInOut io = new TelegramInOut(chatId, telegramClient);
                 switch (data) {
                     case "/fillblank":
@@ -130,6 +130,13 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                     default:
                         sendMessage(chatId, "Неизвестная команда.");
                         break;
+                }
+                return;
+            }
+            if (data.startsWith("/translation_opt")){
+                InOut currentIo=activeDialogs.get(chatId);
+                if(currentIo instanceof TelegramInOut){
+                    ((TelegramInOut)currentIo).receiveMessage(data);
                 }
                 return;
             }
