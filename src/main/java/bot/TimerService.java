@@ -21,15 +21,13 @@ public class TimerService {
     }
 
     public void start() {
-        scheduler.scheduleAtFixedRate(this::checkInactiveUsers, 0, 1, TimeUnit.MINUTES);
-        //scheduler.scheduleAtFixedRate(this::checkInactiveUsers, 0, CHECK_INTERVAL.toHours(), TimeUnit.HOURS);
+        scheduler.scheduleAtFixedRate(this::checkInactiveUsers, 0, CHECK_INTERVAL.toHours(), TimeUnit.HOURS);
         System.out.println("TimerService запущен (проверка раз в"+(int)CHECK_INTERVAL.toHours()+ "часов)");
 
     }
     private void checkInactiveUsers() {
         System.out.println("[TIMER] Проверка неактивных...");
-        List<Long> inactiveUsers = DbStats.getInactiveUsers(1);
-        //List<Long> inactiveUsers = DbStats.getInactiveUsers((int)CHECK_INTERVAL.toHours());
+        List<Long> inactiveUsers = DbStats.getInactiveUsers((int)CHECK_INTERVAL.toHours());
 
         if (inactiveUsers.isEmpty()) {
             System.out.println("[TIMER] Все активны");

@@ -60,7 +60,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
     @Override
     public void run() {
         System.out.println("Запуск бота...");
-        //timerService.start();
+        timerService.start();
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(BOT_TOKEN, this);
             System.out.println("Бот успешно запущен и ждет сообщений!");

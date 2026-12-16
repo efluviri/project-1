@@ -13,11 +13,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.Map;
 import java.util.HashMap;
-
+import java.util.Collections;
 public class TranslationApi {
 
     private static final String DICTIONARY_FILE = "data/dictionary.txt";
     private static final Map<String, String> TRANSLATION_CACHE = new HashMap<>();
+    private static List<String> WORDS=null;
     public static String translate(String text) {
         if (TRANSLATION_CACHE.containsKey(text)) return TRANSLATION_CACHE.get(text);
         try {
@@ -74,6 +75,7 @@ public class TranslationApi {
     }
 
     private static List<String> loadWords() {
+        if(WORDS!=null) return WORDS;
         List<String> words = new ArrayList<>();
         try {
             words = Files.readAllLines(Paths.get(DICTIONARY_FILE));
@@ -84,9 +86,16 @@ public class TranslationApi {
             words.add("dog");
             words.add("cat");
         }
+        WORDS=words;
         return words;
     }
-
+    private static List<String> optionList(String correct, List<String> wrong, Random random) {
+        List<String> opts = new ArrayList<>();
+        opts.add(correct);
+        opts.addAll(wrong);
+        Collections.shuffle(opts, random);
+        return opts;
+    }
     public static TranslationQuestion getRandomQuestion() {
         List<String> allWords = loadWords();
         Random random = new Random();
@@ -97,7 +106,7 @@ public class TranslationApi {
         do {
             englishWord = allWords.get(random.nextInt(allWords.size()));
             correctAnswer = translate(englishWord);
-        } while (correctAnswer.startsWith("Ошибка") || correctAnswer.equals(englishWord));
+        } while (correctAnswer.startsWith("Ошибка"));
 
         List<String> wrongOptions = new ArrayList<>();
         while (wrongOptions.size() < 3) {
@@ -114,17 +123,8 @@ public class TranslationApi {
             }
         }
         String[] options = new String[4];
-        options[0] = correctAnswer;
-        for (int i = 0; i < 3; i++) {
-            options[i + 1] = wrongOptions.get(i);
-        }
-
-        for (int i = options.length - 1; i > 0; i--) {
-            int j = random.nextInt(i + 1);
-            String temp = options[i];
-            options[i] = options[j];
-            options[j] = temp;
-        }
+        List<String> shuffled = optionList(correctAnswer, wrongOptions, random);
+        for (int i = 0; i < 4; i++) options[i] = shuffled.get(i);
 
         return new TranslationQuestion(englishWord, correctAnswer, options);
     }
