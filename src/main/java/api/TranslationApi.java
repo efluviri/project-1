@@ -1,5 +1,6 @@
 package main.java.api;
-
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -56,21 +57,16 @@ public class TranslationApi {
     }
 
     private static String decodeUnicode(String str) {
+        Pattern pattern = Pattern.compile("\\\\u([0-9a-fA-F]{4})");
+        Matcher matcher = pattern.matcher(str);
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < str.length(); i++) {
-            char c = str.charAt(i);
-            if (c == '\\' && i + 5 < str.length() && str.charAt(i + 1) == 'u') {
-                String hex = str.substring(i + 2, i + 6);
-                try {
-                    sb.append((char) Integer.parseInt(hex, 16));
-                    i += 5;
-                } catch (NumberFormatException e) {
-                    sb.append(c);
-                }
-            } else {
-                sb.append(c);
-            }
+
+        while (matcher.find()) {
+            String hex = matcher.group(1);
+            char c = (char) Integer.parseInt(hex, 16);
+            matcher.appendReplacement(sb, String.valueOf(c));
         }
+        matcher.appendTail(sb);
         return sb.toString();
     }
 
