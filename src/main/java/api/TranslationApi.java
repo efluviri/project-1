@@ -1,8 +1,6 @@
 package main.java.api;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -20,6 +18,7 @@ public class TranslationApi {
     private static final String DICTIONARY_FILE = "data/dictionary.txt";
     private static final Map<String, String> TRANSLATION_CACHE = new HashMap<>();
     private static List<String> WORDS=null;
+    private static final ObjectMapper MAPPER = new ObjectMapper();
     public static String translate(String text) {
         if (TRANSLATION_CACHE.containsKey(text)) return TRANSLATION_CACHE.get(text);
         try {
@@ -31,43 +30,20 @@ public class TranslationApi {
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(5000);
 
-            BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-            StringBuilder response = new StringBuilder();
-            String line;
-            while ((line = in.readLine()) != null) {
-                response.append(line);
-            }
-            in.close();
+            JsonNode root = MAPPER.readTree(conn.getInputStream());
             conn.disconnect();
+            String result = root.path("responseData").path("translatedText").asText();
 
-            String json = response.toString();
-            int start = json.indexOf("\"translatedText\":\"") + 18;
-            int end = json.indexOf("\"", start);
-
-            if (start > 17 && end > start) {
-                String result = json.substring(start, end);
-                TRANSLATION_CACHE.put(text, decodeUnicode(result));
-                return decodeUnicode(result);
-            } else {
+            if (result.isEmpty()) {
                 return "Ошибка перевода";
             }
+
+            TRANSLATION_CACHE.put(text, result);
+            return result;
+
         } catch (Exception e) {
             return "Ошибка API";
         }
-    }
-
-    private static String decodeUnicode(String str) {
-        Pattern pattern = Pattern.compile("\\\\u([0-9a-fA-F]{4})");
-        Matcher matcher = pattern.matcher(str);
-        StringBuilder sb = new StringBuilder();
-
-        while (matcher.find()) {
-            String hex = matcher.group(1);
-            char c = (char) Integer.parseInt(hex, 16);
-            matcher.appendReplacement(sb, String.valueOf(c));
-        }
-        matcher.appendTail(sb);
-        return sb.toString();
     }
 
     private static List<String> loadWords() {
