@@ -60,8 +60,8 @@ public class CoreUtils {
     public static void printMainMenu(InOut io) {
         io.printWithInlineButtons(
                 "Выбери задание:",
-                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс"},
-                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress"}
+                new String[]{"Заполнить пропуск", "Уроки по темам", "Переведи слово", "Игра: Угадай слово", "Статистика", "Прогресс","Перевод"},
+                new String[]{"/fillblank", "/rules", "/vocabulary", "/guess", "/stats", "/progress","/translation"}
         );
     }
 

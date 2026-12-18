@@ -9,7 +9,7 @@ public class DbStats {
 
     public static synchronized List<Long> getInactiveUsers(int hours) {
         List<Long> result = new ArrayList<>();
-        String sql = "SELECT DISTINCT user_id FROM user_answers WHERE user_id <> 'test_user' AND timestamp < datetime('now', ? || ' minutes')";
+        String sql = "SELECT DISTINCT user_id FROM user_answers WHERE user_id <> 'test_user' AND timestamp < datetime('now', ? || ' hours')";
         try (
                 PreparedStatement ps = DbPlan.conn.prepareStatement(sql)) {
             ps.setInt(1, hours * -1);

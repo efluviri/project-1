@@ -8,6 +8,8 @@ import main.java.Tasks.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
@@ -97,7 +99,7 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                 return;
             }
 
-            if (data.startsWith("/")) {
+            if (data.startsWith("/") && !data.startsWith("/translation_opt") && !data.startsWith("/exit")) {
                 TelegramInOut io = new TelegramInOut(chatId, telegramClient);
                 switch (data) {
                     case "/fillblank":
@@ -112,6 +114,9 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                     case "/guess":
                         startDialog(chatId, io, new WordGuessTask());
                         break;
+                    case "/translation":
+                        startDialog(chatId, io, new TranslationTask());
+                        break;
                     case "/stats":
                         DbStats.printAllTimeStats(chatId, io);
                         io.sendBuffer();
@@ -125,6 +130,13 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer, Bot {
                     default:
                         sendMessage(chatId, "Неизвестная команда.");
                         break;
+                }
+                return;
+            }
+            if (data.startsWith("/translation_opt")){
+                InOut currentIo=activeDialogs.get(chatId);
+                if(currentIo instanceof TelegramInOut){
+                    ((TelegramInOut)currentIo).receiveMessage(data);
                 }
                 return;
             }
